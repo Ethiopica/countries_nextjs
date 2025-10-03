@@ -5,23 +5,29 @@ import axios from "axios";
 const api =
   "https://restcountries.com/v3.1/all?fields=name,flags,population,currencies,capital";
 
-const initialState = {
-  countries: [],
-};
-
+// Async thunk to fetch countries
 export const fetchCountries = createAsyncThunk(
   "countries/fetchCountries",
   async () => {
     const response = await axios.get(api);
-    console.log("Response Status:", response.status);
-    return response.data; // return data for Redux
+    return response.data;
   }
 );
 
 export const countriesSlice = createSlice({
   name: "countries",
-  initialState,
-  reducers: {}, // ✅ keep as empty object for synchronous reducers
+  initialState: {
+    countries: [],
+    selectedCountry: null,
+  },
+  reducers: {
+    setSelectedCountry: (state, action) => {
+      state.selectedCountry = action.payload;
+    },
+    clearSelectedCountry: (state) => {
+      state.selectedCountry = null;
+    },
+  },
   extraReducers: (builder) => {
     builder.addCase(fetchCountries.fulfilled, (state, action) => {
       state.countries = action.payload;
@@ -29,4 +35,11 @@ export const countriesSlice = createSlice({
   },
 });
 
+// Export synchronous actions
+export const { setSelectedCountry, clearSelectedCountry } =
+  countriesSlice.actions;
+
+// ✅ fetchCountries is already exported above as a named export
+
+// Default export reducer
 export default countriesSlice.reducer;

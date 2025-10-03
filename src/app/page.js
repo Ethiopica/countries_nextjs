@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { fetchCountries } from "../lib/features/countries/countriesSlice"; // adjust path
-import { fetchWeather } from "../lib/weatherApi"; // adjust path
+import { useRouter } from "next/navigation"; // ✅ Next.js router for client-side navigation
+import { fetchCountries } from "../lib/features/countries/countriesSlice";
+import { fetchWeather } from "../lib/weatherApi";
 import { supabase } from "../lib/supabaseClient";
 import {
   Grid,
@@ -29,6 +30,7 @@ const getCurrencies = (country) => {
 const getCapital = (country) => country.capital?.[0] || "N/A";
 
 const Countries = () => {
+  const router = useRouter();
   const countries = useSelector((state) => state.countries.countries || []);
   const dispatch = useDispatch();
   const [query, setQuery] = useState("");
@@ -83,23 +85,19 @@ const Countries = () => {
 
     try {
       if (favourites.includes(countryName)) {
-        // remove favourite
         const { error } = await supabase
           .from("favourites")
           .delete()
           .eq("user_id", user.id)
           .eq("country_name", countryName);
-
         if (error) throw error;
         setFavourites(favourites.filter((name) => name !== countryName));
       } else {
-        // add favourite
         const { error } = await supabase.from("favourites").insert({
           user_id: user.id,
           country_name: countryName,
           country_data: country,
         });
-
         if (error) throw error;
         setFavourites([...favourites, countryName]);
       }
@@ -108,7 +106,6 @@ const Countries = () => {
     }
   };
 
-  // filter & sort
   const filteredCountries = countries.filter((country) => {
     const name = country.name?.common?.toLowerCase() || "";
     const capital = country.capital?.[0]?.toLowerCase() || "";
@@ -121,13 +118,18 @@ const Countries = () => {
     a.name.common.localeCompare(b.name.common)
   );
 
+  // Navigate to country card page
+  const goToCountryPage = (country) => {
+    const slug = country.name.common.replace(/\s+/g, "-").toLowerCase();
+    router.push(`/countries/${slug}`);
+  };
+
   return (
     <Box sx={{ padding: 2 }}>
       <Typography variant="h4" gutterBottom sx={{ fontWeight: 600 }}>
         🌍 Countries ({sortedCountries.length})
       </Typography>
 
-      {/* Search */}
       <Box sx={{ display: "flex", justifyContent: "center", mt: 3, mb: 4 }}>
         <TextField
           label="Search countries..."
@@ -162,12 +164,16 @@ const Countries = () => {
                     padding: 2,
                     boxSizing: "border-box",
                     position: "relative",
+                    cursor: "pointer", // indicate click
                   }}
+                  onClick={() => goToCountryPage(country)}
                 >
-                  {/* Favourite heart */}
                   <IconButton
                     sx={{ position: "absolute", top: 8, right: 8 }}
-                    onClick={() => toggleFavourite(country)}
+                    onClick={(e) => {
+                      e.stopPropagation(); // prevent card click
+                      toggleFavourite(country);
+                    }}
                   >
                     {isFavourite ? (
                       <FavoriteIcon color="error" />
@@ -222,7 +228,10 @@ const Countries = () => {
                       <Button
                         size="small"
                         variant="outlined"
-                        onClick={() => handleFetchWeather(capital)}
+                        onClick={(e) => {
+                          e.stopPropagation(); // prevent card click
+                          handleFetchWeather(capital);
+                        }}
                       >
                         Show Weather
                       </Button>
