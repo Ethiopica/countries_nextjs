@@ -1,0 +1,6 @@
+projectKey=elias_sonarproject
+serverUrl=http://localhost:9000
+serverVersion=25.9.0.112764
+dashboardUrl=http://localhost:9000/dashboard?id=elias_sonarproject
+ceTaskId=fcebf3d8-20da-4fbb-8432-19afc3cfc80b
+ceTaskUrl=http://localhost:9000/api/ce/task?id=fcebf3d8-20da-4fbb-8432-19afc3cfc80b

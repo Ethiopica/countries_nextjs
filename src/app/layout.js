@@ -1,5 +1,8 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import StoreProvider from "./StoreProvider";
+import { AuthProvider } from "./context/AuthContext";
+import Navigation from "../components/Navigation"; // ❗️ remove curly braces, it's a default export
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -22,7 +25,12 @@ export default function RootLayout({ children }) {
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        {children}
+        <AuthProvider>
+          <StoreProvider>
+            <Navigation />
+            {children}
+          </StoreProvider>
+        </AuthProvider>
       </body>
     </html>
   );
