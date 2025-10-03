@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { fetchCountries } from "@/lib/features/countries/countriesSlice";
 import { Grid, Typography, TextField, Box } from "@mui/material";
-import CountryCard from "./CountryCard";
+//import CountryCard from "./CountryCard";
 
 export default function CountriesPage() {
   const countries = useSelector((state) => state.countries.countries || []);
