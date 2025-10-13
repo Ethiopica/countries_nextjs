@@ -1,4 +1,6 @@
 "use client";
+import { useAuth } from "@/app/context/AuthContext";
+import FavouriteButton from "@/components/FavouriteButton";
 import {
   clearSelectedCountry,
   fetchCountries,
@@ -26,6 +28,7 @@ const CountryPage = () => {
   const { slug } = useParams();
   const router = useRouter();
   const dispatch = useDispatch();
+  const { user } = useAuth();
 
   // 2. Get country data from Redux store
   const { selectedCountry, loading, error, countries } = useSelector(
@@ -74,8 +77,8 @@ const CountryPage = () => {
   };
 
   useEffect(() => {
-    if (selectedCountry?.capital?.[0]) {
-      fetchWeatherData(selectedCountry.capital[0]);
+    if (selectedCountry?.capital) {
+      fetchWeatherData(selectedCountry.capital);
     }
   }, [selectedCountry]);
 
@@ -85,11 +88,15 @@ const CountryPage = () => {
       // Convert URL slug back to country name
       const countryName = decodeURIComponent(slug.replace(/-/g, " "));
       // Find country in existing data (no API call needed!)
+      console.log("Looking for country:", countryName);
+      console.log("Available countries:", countries.slice(0, 3).map(c => c.name));
+      
       const foundCountry = countries.find(
         (country) =>
-          country.name.common.toLowerCase() === countryName.toLowerCase() ||
-          country.name.official.toLowerCase() === countryName.toLowerCase()
+          country.name?.toLowerCase() === countryName.toLowerCase()
       );
+      
+      console.log("Found country:", foundCountry?.name);
 
       if (foundCountry) {
         dispatch(setSelectedCountry(foundCountry));
@@ -180,12 +187,19 @@ const CountryPage = () => {
   };
 
   const getLanguages = (country) => {
-    if (!country.languages) return "N/A";
-    return Object.values(country.languages).join(", ");
+    if (!country.languages || !Array.isArray(country.languages)) return "N/A";
+    return country.languages.map(lang => lang.name).join(", ");
   };
 
   const formatPopulation = (population) => {
     return new Intl.NumberFormat().format(population);
+  };
+
+  const getBorderCountries = (country, allCountries) => {
+    if (!country?.borders || !Array.isArray(country.borders)) return [];
+    return country.borders
+      .map((code) => allCountries.find((c) => c.alpha3Code === code))
+      .filter(Boolean);
   };
 
   // 10. Main component render
@@ -200,6 +214,12 @@ const CountryPage = () => {
       >
         Back to Countries
       </Button>
+
+      {user && (
+        <Box>
+          <FavouriteButton country={selectedCountry} />
+        </Box>
+      )}
 
       {/* Main Content */}
       <Paper elevation={3} sx={{ p: 4 }}>
@@ -225,12 +245,12 @@ const CountryPage = () => {
                     src={
                       selectedCountry.flags?.svg || selectedCountry.flags?.png
                     }
-                    alt={`Flag of ${selectedCountry.name?.common}`}
+                    alt={`Flag of ${selectedCountry.name}`}
                     priority
                   />
                   <Box textAlign="center">
                     <Typography variant="h3" component="h1" gutterBottom>
-                      {selectedCountry.name?.common}
+                      {selectedCountry.name}
                     </Typography>
                   </Box>
                 </Box>
@@ -262,7 +282,7 @@ const CountryPage = () => {
                       Capital
                     </Typography>
                     <Typography variant="body1">
-                      {selectedCountry.capital?.join(", ") || "N/A"}
+                      {selectedCountry.capital || "N/A"}
                     </Typography>
                   </Box>
 
@@ -284,19 +304,47 @@ const CountryPage = () => {
                         ))}
                     </Box>
                   </Box>
+
+                  <Box>
+                    <Typography variant="subtitle1" fontWeight="bold">
+                      Bordering Countries
+                    </Typography>
+                    <Box sx={{ mt: 1 }}>
+                      {getBorderCountries(selectedCountry, countries).length === 0 ? (
+                        <Typography variant="body2" color="text.secondary">
+                          None
+                        </Typography>
+                      ) : (
+                        getBorderCountries(selectedCountry, countries).map((borderCountry) => {
+                          const name = borderCountry?.name;
+                          const slugName = encodeURIComponent(name.replace(/\s+/g, "-"));
+                          return (
+                            <Chip
+                              key={borderCountry.alpha3Code}
+                              label={name}
+                              clickable
+                              onClick={() => router.push(`/countries/${slugName}`)}
+                              size="small"
+                              sx={{ mr: 1, mb: 1 }}
+                            />
+                          );
+                        })
+                      )}
+                    </Box>
+                  </Box>
                 </Box>
               </CardContent>
             </Card>
           </Grid>
         </Grid>
         {/* Weather Section */}
-        {selectedCountry?.capital?.[0] && (
+        {selectedCountry?.capital && (
           <Grid container spacing={4} sx={{ mt: 2 }}>
             <Grid item xs={12}>
               <Card>
                 <CardContent>
                   <Typography variant="h5" gutterBottom>
-                    Weather in {selectedCountry.capital[0]}
+                    Weather in {selectedCountry.capital}
                   </Typography>
                   <Divider sx={{ mb: 2 }} />
 

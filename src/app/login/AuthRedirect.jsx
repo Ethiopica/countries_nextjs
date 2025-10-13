@@ -10,7 +10,7 @@ export const AuthRedirect = () => {
 
   useEffect(() => {
     if (user) {
-      router.push("/protected"); // redirect logged-in users
+      router.push("/countries"); // redirect logged-in users to countries page
     }
   }, [user, router]);
 

@@ -1,56 +1,68 @@
 "use client";
 
-import { useAuth } from "@/app/context/AuthContext";
-import { AppBar, Toolbar, Button, Box, Typography } from "@mui/material";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import ThemeToggle from "./ThemeToggle";
+
+const { useAuth } = require("@/app/context/AuthContext");
+const { AppBar, Toolbar, Button } = require("@mui/material");
 
 const Navigation = ({ children }) => {
   const { user, signout } = useAuth();
   const router = useRouter();
-  const [mounted, setMounted] = useState(false);
+  const pathname = usePathname();
 
-  useEffect(() => {
-    setMounted(true); // mark component as mounted
-  }, []);
+  const handleLogout = async () => {
+    try {
+      await signout();
+      router.push("/");
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
+  };
 
-  // Wait until mounted to prevent hydration mismatch
-  if (!mounted) return null;
-
-  // If no user, show a message
-  if (!user) {
-    return (
-      <Box sx={{ p: 4, textAlign: "center" }}>
-        <Typography variant="h6">
-          You must be logged in to view this content.
-        </Typography>
-      </Box>
-    );
+  // Hide header navigation on the landing (home) page
+  if (pathname === "/") {
+    return children || null;
   }
 
   return (
-    <>
-      <AppBar position="static" color="primary" sx={{ mb: 3 }}>
-        <Toolbar sx={{ display: "flex", justifyContent: "space-between" }}>
-          <Typography variant="h6">Countries</Typography>
-
-          <Box>
-            {/* Profile button */}
+    <div>
+      <AppBar position="static" color="gradient" sx={{ mb: 3 }}>
+        <Toolbar sx={{ display: "flex", justifyContent: "center", gap: 2 }}>
+          <Button color="inherit" onClick={() => router.push("/countries")}>
+            Countries
+          </Button>
+          <Button color="inherit" onClick={() => router.push("/example")}>
+            Example
+          </Button>
+          <Button color="inherit" onClick={() => router.push("/protected")}>
+            Protected
+          </Button>
+          {user && (
+            <Button color="inherit" onClick={() => router.push("/favourites")}>
+              Favourites
+            </Button>
+          )}
+          {user && (
+            <Button color="inherit" onClick={handleLogout}>
+              Logout
+            </Button>
+          )}
+          {user && (
             <Button color="inherit" onClick={() => router.push("/profile")}>
               Profile
             </Button>
-
-            {/* Sign out button */}
-            <Button color="inherit" onClick={signout}>
-              Sign Out
+          )}
+          {!user && (
+            <Button color="inherit" onClick={() => router.push("/login")}>
+              Login
             </Button>
-          </Box>
+          )}
+          <ThemeToggle />
         </Toolbar>
       </AppBar>
-
-      {/* Render protected children */}
       {children}
-    </>
+    </div>
   );
 };
 

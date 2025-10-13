@@ -21,8 +21,15 @@ const Countries = () => {
   console.log("encodeURLComponent: ", encodeURIComponent("United States"));
 
   const handleCountryClick = (countryName) => {
+    console.log("Clicked country:", countryName);
+    if (!countryName) {
+      console.log("No country name provided");
+      return;
+    }
     const slug = countryName.toLowerCase().replace(/\s+/g, "-");
-    router.push(`/countries/${encodeURIComponent(slug)}`);
+    const url = `/countries/${encodeURIComponent(slug)}`;
+    console.log("Navigating to:", url);
+    router.push(url);
   };
 
   useEffect(() => {
@@ -52,29 +59,30 @@ const Countries = () => {
         alignItems="center"
       >
         {countries.map((country) => (
-          <Card
-            key={country.name.common}
-            sx={{ width: "200px", height: "200px" }}
-          >
-            <CardActionArea
-              onClick={() => handleCountryClick(country.name.common)}
+          <Grid item key={country.alpha3Code || country.name || Math.random()}>
+            <Card
+              sx={{ width: "200px", height: "200px" }}
             >
-              <CardContent>
-                <Image
-                  width={100}
-                  height={100}
-                  style={{ objectFit: "cover" }}
-                  src={country.flags.svg}
-                  alt={country.name.common}
-                />
-                <Typography variant="h6">{country.name.common}</Typography>
-                <Typography variant="body1">{country.population}</Typography>
-                <Typography variant="body1">
-                  {country && getCurrencies(country)}
-                </Typography>
-              </CardContent>
-            </CardActionArea>
-          </Card>
+              <CardActionArea
+                onClick={() => handleCountryClick(country?.name)}
+              >
+                <CardContent>
+                  <Image
+                    width={100}
+                    height={100}
+                    style={{ objectFit: "cover" }}
+                    src={country.flags?.svg}
+                    alt={`Flag of ${country.name || 'Unknown Country'}`}
+                  />
+                  <Typography variant="h6">{country.name || 'Unknown'}</Typography>
+                  <Typography variant="body1">{country.population?.toLocaleString() || 'N/A'}</Typography>
+                  <Typography variant="body1">
+                    {country && getCurrencies(country)}
+                  </Typography>
+                </CardContent>
+              </CardActionArea>
+            </Card>
+          </Grid>
         ))}
       </Grid>
     </>
